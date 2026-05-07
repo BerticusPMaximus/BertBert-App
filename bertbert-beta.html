@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BertBert — Private Beta</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    :root{--e:#B05E3A;--el:#FFF0E8;--em:rgba(176,94,58,0.12);--tx:#1a1410;--tx2:#5a4a3a;--tx3:#a09080;--br:rgba(100,70,40,0.13);--br2:rgba(100,70,40,0.22);}
+
+    html, body {
+      height: 100%;
+      font-family: 'DM Sans', sans-serif;
+      background: #faf7f4;
+    }
+
+    /* ── GATE ── */
+    #gateScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: #faf7f4;
+    }
+    #gateScreen.gone { display: none; }
+
+    .gate-card {
+      background: #fff;
+      border: 0.5px solid var(--br2);
+      border-radius: 16px;
+      padding: 36px 32px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 2px 24px rgba(100,70,40,0.07);
+    }
+    .g-logo {
+      width: 54px; height: 54px; border-radius: 50%;
+      background: var(--e);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px;
+      font-family: 'Lora', serif; font-size: 14px; color: var(--el); font-weight: 500;
+    }
+    .g-badge {
+      display: inline-block; font-size: 10.5px; font-weight: 500;
+      color: var(--e); background: var(--em);
+      padding: 3px 10px; border-radius: 20px; margin-bottom: 16px;
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .g-title { font-family: 'Lora', serif; font-size: 22px; color: var(--tx); margin-bottom: 8px; }
+    .g-sub { font-size: 13px; color: var(--tx2); line-height: 1.65; margin-bottom: 24px; }
+    .g-input {
+      width: 100%; padding: 11px 14px;
+      border: 0.5px solid var(--br2); border-radius: 10px;
+      font-size: 14px; font-family: 'DM Sans', sans-serif;
+      color: var(--tx); background: #faf7f4;
+      outline: none; text-align: center; letter-spacing: 0.1em;
+      margin-bottom: 10px; transition: border-color 0.15s;
+    }
+    .g-input:focus { border-color: var(--e); }
+    .g-input::placeholder { color: var(--tx3); letter-spacing: 0; }
+    .g-btn {
+      width: 100%; padding: 11px;
+      background: var(--e); color: var(--el);
+      border: none; border-radius: 10px;
+      font-size: 13.5px; font-weight: 500;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer; transition: opacity 0.15s;
+    }
+    .g-btn:hover { opacity: 0.88; }
+    .g-err { font-size: 12px; color: #c0392b; margin-top: 8px; min-height: 18px; }
+    .g-foot { font-size: 11px; color: var(--tx3); margin-top: 16px; line-height: 1.5; }
+
+    /* ── APP SHELL ── */
+    #appScreen {
+      display: none;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 720px;
+      margin: 0 auto;
+      border-left: 0.5px solid var(--br);
+      border-right: 0.5px solid var(--br);
+    }
+    #appScreen.active { display: flex; }
+
+    .app-topbar {
+      padding: 10px 20px;
+      background: #fff;
+      border-bottom: 0.5px solid var(--br);
+      display: flex; align-items: center; gap: 10px;
+      flex-shrink: 0;
+    }
+    .atb-logo {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--e);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Lora', serif; font-size: 9px; color: var(--el);
+    }
+    .atb-name { font-family: 'Lora', serif; font-size: 13px; font-weight: 500; color: var(--tx); }
+    .atb-badge {
+      font-size: 10px; font-weight: 500; color: var(--e);
+      background: var(--em); padding: 2px 8px; border-radius: 20px;
+    }
+    .atb-fb {
+      margin-left: auto;
+      font-size: 11.5px; color: var(--e);
+      background: transparent; border: 0.5px solid var(--e);
+      border-radius: 20px; padding: 4px 13px;
+      cursor: pointer; font-family: 'DM Sans', sans-serif;
+      transition: background 0.12s;
+    }
+    .atb-fb:hover { background: var(--em); }
+
+    /* ── BERTBERT APP ── */
+    .bb-app {
+      --p:#B05E3A;--l:#FFF0E8;--m:rgba(176,94,58,0.13);--f:'Lora',serif;
+      --bg:#fff;--bg2:#f7f4f1;--bg3:#efefef;
+      --tx:#1a1a1a;--tx2:#555;--tx3:#999;
+      --bo:rgba(0,0,0,0.10);--bo2:rgba(0,0,0,0.18);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg);
+      transition: background 0.3s;
+    }
+    .bb-app.dark {
+      --bg:#18181b;--bg2:#222226;--bg3:#2a2a2f;
+      --tx:#f0f0f0;--tx2:#aaa;--tx3:#666;
+      --bo:rgba(255,255,255,0.09);--bo2:rgba(255,255,255,0.18);
+    }
+
+    /* INNER HEADER */
+    .hdr {
+      padding: 11px 18px;
+      border-bottom: 0.5px solid var(--bo);
+      display: flex; align-items: center; gap: 10px;
+      background: var(--bg2); flex-shrink: 0;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .hlogo {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--p);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--f); font-size: 10px; font-weight: 500;
+      color: var(--l); flex-shrink: 0; letter-spacing: -0.5px;
+      transition: background 0.3s;
+    }
+    .htitle { font-family: var(--f); font-size: 14px; font-weight: 500; color: var(--tx); }
+    .hsub { font-size: 10.5px; color: var(--p); margin-top: 1px; transition: color 0.3s; }
+    .hacts { margin-left: auto; display: flex; align-items: center; gap: 5px; }
+    .ib {
+      width: 30px; height: 30px; border-radius: 8px;
+      border: 0.5px solid var(--bo); background: transparent;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      color: var(--tx2); transition: background 0.15s, color 0.15s;
+    }
+    .ib:hover { background: var(--bg3); color: var(--p); }
+    .ib.on { background: var(--m); color: var(--p); border-color: var(--p); }
+    .ib svg { width: 14px; height: 14px; fill: currentColor; }
+    .tb {
+      font-size: 10.5px; color: var(--tx3);
+      background: none; border: none; cursor: pointer;
+      padding: 4px 7px; border-radius: 6px;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .tb:hover { color: var(--p); }
+
+    /* SCREENS */
+    .sc { display: none; flex-direction: column; flex: 1; overflow: hidden; }
+    .sc.on { display: flex; }
+
+    /* SETUP */
+    .sbody {
+      flex: 1; overflow-y: auto;
+      padding: 16px 18px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .intro { font-family: var(--f); font-size: 13px; color: var(--tx2); line-height: 1.65; }
+    .lbl { font-size: 10px; font-weight: 500; color: var(--p); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 5px; }
+    .hint { font-size: 11px; color: var(--tx3); margin-bottom: 5px; font-style: italic; }
+    .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip {
+      font-size: 12px; padding: 5px 12px; border-radius: 20px;
+      border: 0.5px solid var(--bo2); color: var(--tx2);
+      background: var(--bg2); cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.12s; user-select: none;
+    }
+    .chip:hover { border-color: var(--p); color: var(--p); }
+    .chip.sel { background: var(--p); color: var(--l); border-color: var(--p); }
+    .irow { display: flex; gap: 8px; align-items: center; }
+    .inp {
+      flex: 1; padding: 8px 12px;
+      border: 0.5px solid var(--bo2); border-radius: 9px;
+      font-size: 13px; font-family: 'DM Sans', sans-serif;
+      color: var(--tx); background: var(--bg2);
+      outline: none; transition: border-color 0.15s, background 0.3s;
+    }
+    .inp:focus { border-color: var(--p); }
+    .inp::placeholder { color: var(--tx3); }
+    .nprev { font-family: var(--f); font-size: 12px; color: var(--p); white-space: nowrap; font-style: italic; }
+    .sfoot {
+      padding: 11px 18px;
+      border-top: 0.5px solid var(--bo);
+      flex-shrink: 0;
+      background: var(--bg);
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .startbtn {
+      width: 100%; padding: 10px;
+      background: var(--p); color: var(--l);
+      border: none; border-radius: 9px;
+      font-size: 13px; font-weight: 500;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer; transition: opacity 0.15s;
+    }
+    .startbtn:hover { opacity: 0.87; }
+    .startbtn:disabled { opacity: 0.3; cursor: default; }
+
+    /* HISTORY */
+    .hsec { border-top: 0.5px solid var(--bo); padding-top: 13px; display: flex; flex-direction: column; gap: 7px; }
+    .htit { font-size: 10px; font-weight: 500; color: var(--p); text-transform: uppercase; letter-spacing: 0.07em; }
+    .hcard {
+      background: var(--bg2); border: 0.5px solid var(--bo);
+      border-radius: 9px; padding: 8px 12px;
+      cursor: pointer; display: flex; align-items: center; gap: 9px;
+      transition: border-color 0.15s;
+    }
+    .hcard:hover { border-color: var(--p); }
+    .hdot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; opacity: 0.8; }
+    .hi { flex: 1; min-width: 0; }
+    .hn { font-size: 12px; font-weight: 500; color: var(--tx); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hm { font-size: 10.5px; color: var(--tx3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hdel {
+      width: 20px; height: 20px; border: none; background: transparent;
+      cursor: pointer; color: var(--tx3); font-size: 13px;
+      display: flex; align-items: center; justify-content: center;
+      transition: color 0.15s; flex-shrink: 0;
+    }
+    .hdel:hover { color: #c0392b; }
+    .nohist { font-size: 12px; color: var(--tx3); font-style: italic; }
+
+    /* CHAT */
+    .csub {
+      padding: 6px 18px;
+      border-bottom: 0.5px solid var(--bo);
+      background: var(--bg2);
+      display: flex; gap: 5px; flex-wrap: wrap; align-items: center;
+      flex-shrink: 0;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .pill { font-size: 10px; padding: 2px 8px; border-radius: 20px; background: var(--m); color: var(--p); font-weight: 500; }
+    .sbadge { margin-left: auto; font-size: 10px; color: var(--tx3); font-style: italic; }
+
+    /* INPUT AT TOP */
+    .ibar {
+      padding: 9px 14px;
+      border-bottom: 0.5px solid var(--bo);
+      display: flex; gap: 7px; align-items: flex-end;
+      background: var(--bg); flex-shrink: 0;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .ibar textarea {
+      flex: 1; resize: none;
+      border: 0.5px solid var(--bo2); border-radius: 18px;
+      padding: 8px 13px;
+      font-family: 'DM Sans', sans-serif; font-size: 13px;
+      color: var(--tx); background: var(--bg2);
+      outline: none; min-height: 36px; max-height: 100px; line-height: 1.5;
+      transition: border-color 0.15s, background 0.3s;
+    }
+    .ibar textarea:focus { border-color: var(--p); }
+    .ibar textarea::placeholder { color: var(--tx3); }
+    .sendbtn {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--p); border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: opacity 0.15s, transform 0.1s, background 0.3s;
+    }
+    .sendbtn:hover { opacity: 0.85; }
+    .sendbtn:active { transform: scale(0.95); }
+    .sendbtn svg { width: 14px; height: 14px; fill: var(--l); }
+
+    /* VOICE PANEL */
+    .vpnl {
+      padding: 9px 18px; border-bottom: 0.5px solid var(--bo);
+      background: var(--bg2); display: none; flex-direction: column; gap: 8px;
+      flex-shrink: 0; transition: background 0.3s;
+    }
+    .vpnl.open { display: flex; }
+    .vrow { display: flex; align-items: center; gap: 9px; }
+    .vlbl { font-size: 10.5px; color: var(--tx2); min-width: 46px; }
+    .vsel {
+      flex: 1; padding: 5px 9px;
+      border: 0.5px solid var(--bo2); border-radius: 7px;
+      font-size: 12px; font-family: 'DM Sans', sans-serif;
+      color: var(--tx); background: var(--bg); outline: none; cursor: pointer;
+    }
+    .vsl { flex: 1; accent-color: var(--p); }
+    .vv { font-size: 11px; color: var(--p); min-width: 28px; text-align: right; font-weight: 500; }
+    .vtst {
+      font-size: 11px; padding: 4px 11px; border-radius: 20px;
+      border: 0.5px solid var(--p); color: var(--p);
+      background: transparent; cursor: pointer;
+      font-family: 'DM Sans', sans-serif; white-space: nowrap;
+    }
+    .vtst:hover { background: var(--m); }
+
+    /* MESSAGES */
+    .msgs {
+      flex: 1; overflow-y: auto;
+      padding: 14px 18px;
+      display: flex; flex-direction: column; gap: 11px;
+      scroll-behavior: smooth;
+    }
+    .msg { display: flex; gap: 8px; align-items: flex-start; max-width: 90%; }
+    .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+    .msg.bot { align-self: flex-start; }
+    .av {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: var(--p);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--f); font-size: 8px; color: var(--l);
+      flex-shrink: 0; transition: background 0.3s;
+      letter-spacing: -0.5px; margin-top: 2px;
+    }
+    .av.spk { animation: spk 0.6s ease-in-out infinite alternate; }
+    @keyframes spk { from{transform:scale(1);} to{transform:scale(1.2);opacity:0.7;} }
+    .bub { padding: 9px 13px; border-radius: 14px; font-size: 13px; line-height: 1.65; color: var(--tx); }
+    .msg.bot .bub {
+      background: var(--bg2); border: 0.5px solid var(--bo);
+      border-top-left-radius: 3px; font-family: var(--f);
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .msg.user .bub { background: var(--p); color: var(--l); border-top-right-radius: 3px; transition: background 0.3s; }
+    .datediv {
+      align-self: center; font-size: 10px; color: var(--tx3);
+      background: var(--bg2); padding: 2px 9px; border-radius: 10px;
+      border: 0.5px solid var(--bo); margin: 3px 0;
+    }
+    .ccard {
+      align-self: flex-start; max-width: 92%;
+      background: var(--bg2); border: 0.5px solid var(--bo);
+      border-left: 2px solid var(--p);
+      border-radius: 11px; border-top-left-radius: 3px;
+      padding: 9px 12px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .clbl { font-size: 9.5px; font-weight: 500; color: var(--p); text-transform: uppercase; letter-spacing: 0.07em; }
+    .cq { font-family: var(--f); font-size: 12.5px; color: var(--tx); line-height: 1.5; }
+    .mrow { display: flex; gap: 5px; flex-wrap: wrap; }
+    .mbtn {
+      font-size: 11.5px; padding: 4px 10px; border-radius: 20px;
+      border: 0.5px solid var(--bo2); color: var(--tx2);
+      background: transparent; cursor: pointer;
+      font-family: 'DM Sans', sans-serif; transition: all 0.12s;
+    }
+    .mbtn:hover { border-color: var(--p); color: var(--p); background: var(--m); }
+
+    .typing { display: flex; align-items: center; gap: 4px; padding: 9px 13px; }
+    .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--p); opacity: 0.4; animation: pulse 1.2s infinite; }
+    .dot:nth-child(2){animation-delay:.2s} .dot:nth-child(3){animation-delay:.4s}
+    @keyframes pulse{0%,100%{opacity:.4;transform:scale(1)}50%{opacity:1;transform:scale(1.2)}}
+
+    .msgs::-webkit-scrollbar, .sbody::-webkit-scrollbar { width: 3px; }
+    .msgs::-webkit-scrollbar-thumb, .sbody::-webkit-scrollbar-thumb { background: var(--bo2); border-radius: 3px; }
+
+    /* TOAST */
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: var(--e); color: var(--el);
+      font-size: 12px; padding: 7px 16px; border-radius: 20px;
+      opacity: 0; transition: opacity 0.25s; pointer-events: none;
+      white-space: nowrap; z-index: 300;
+    }
+    .toast.show { opacity: 1; }
+
+    /* FEEDBACK OVERLAY */
+    .fbo {
+      position: fixed; inset: 0;
+      background: rgba(20,10,4,0.55);
+      z-index: 200; display: none;
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    .fbo.open { display: flex; }
+    .fbc {
+      background: #fff; border-radius: 16px;
+      padding: 26px 24px; max-width: 480px; width: 100%;
+      max-height: 90vh; overflow-y: auto;
+      box-shadow: 0 8px 40px rgba(100,60,20,0.18);
+    }
+    .fbtop { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .fbtitle { font-family: 'Lora', serif; font-size: 17px; color: var(--tx); }
+    .fbclose {
+      width: 28px; height: 28px; border-radius: 7px; border: none;
+      background: #f2ede8; cursor: pointer; font-size: 15px;
+      color: var(--tx2); display: flex; align-items: center; justify-content: center;
+    }
+    .fbclose:hover { background: #e8e0d8; }
+    .fbsub { font-size: 12.5px; color: var(--tx2); margin-bottom: 18px; line-height: 1.6; }
+    .fbq { margin-bottom: 16px; }
+    .fbql { font-size: 10.5px; font-weight: 500; color: var(--e); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+    .fbqt { font-family: 'Lora', serif; font-size: 13px; color: var(--tx); margin-bottom: 8px; line-height: 1.5; }
+    .stars { display: flex; gap: 6px; }
+    .star {
+      width: 30px; height: 30px; border-radius: 8px;
+      border: 0.5px solid var(--br2); background: #f2ede8;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      font-size: 16px; transition: background 0.12s;
+    }
+    .star.on { background: var(--em); border-color: var(--e); }
+    .fbta {
+      width: 100%; padding: 9px 12px;
+      border: 0.5px solid var(--br2); border-radius: 9px;
+      font-size: 13px; font-family: 'DM Sans', sans-serif;
+      color: var(--tx); background: #faf7f4;
+      outline: none; resize: vertical; min-height: 68px; line-height: 1.5;
+      transition: border-color 0.15s;
+    }
+    .fbta:focus { border-color: var(--e); }
+    .fbta::placeholder { color: var(--tx3); }
+    .fbchips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .fchip {
+      font-size: 12px; padding: 5px 12px; border-radius: 20px;
+      border: 0.5px solid var(--br2); color: var(--tx2);
+      background: #f2ede8; cursor: pointer;
+      font-family: 'DM Sans', sans-serif; transition: all 0.12s; user-select: none;
+    }
+    .fchip.on { background: var(--e); color: var(--el); border-color: var(--e); }
+    .yn { display: flex; gap: 7px; }
+    .ynb {
+      flex: 1; padding: 8px; border-radius: 9px;
+      border: 0.5px solid var(--br2); background: #f2ede8;
+      cursor: pointer; font-size: 12.5px;
+      font-family: 'DM Sans', sans-serif; color: var(--tx2); transition: all 0.12s;
+    }
+    .ynb.on { background: var(--em); border-color: var(--e); color: var(--e); }
+    .fbsubmit {
+      width: 100%; padding: 11px;
+      background: var(--e); color: var(--el);
+      border: none; border-radius: 9px;
+      font-size: 13.5px; font-weight: 500;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer; margin-top: 6px; transition: opacity 0.15s;
+    }
+    .fbsubmit:hover { opacity: 0.87; }
+    .tks { text-align: center; padding: 20px 0; }
+    .tks-i { font-size: 36px; margin-bottom: 12px; }
+    .tks-t { font-family: 'Lora', serif; font-size: 18px; color: var(--tx); margin-bottom: 8px; }
+    .tks-s { font-size: 13px; color: var(--tx2); line-height: 1.65; }
+  </style>
+</head>
+<body>
+
+<!-- ── GATE SCREEN ── -->
+<div id="gateScreen">
+  <div class="gate-card">
+    <div class="g-logo">BB</div>
+    <div class="g-badge">Private Beta</div>
+    <div class="g-title">Welcome to BertBert</div>
+    <div class="g-sub">You've been invited to test BertBert — an AI companion built to give real, honest support. Enter your access code to get started.</div>
+    <input class="g-input" id="codeIn" type="text" placeholder="Enter access code..."
+      autocomplete="off"
+      oninput="this.value=this.value.toUpperCase()"
+      onkeydown="if(event.key==='Enter')tryCode()">
+    <button class="g-btn" onclick="tryCode()">Enter Beta →</button>
+    <div class="g-err" id="gErr"></div>
+    <div class="g-foot">Having trouble? Reach out to the person who shared this with you.</div>
+  </div>
+</div>
+
+<!-- ── APP SCREEN ── -->
+<div id="appScreen">
+
+  <!-- Top bar -->
+  <div class="app-topbar">
+    <div class="atb-logo">BB</div>
+    <span class="atb-name">BertBert</span>
+    <span class="atb-badge">Beta</span>
+    <button class="atb-fb" id="fbTrigger" onclick="openFB()" style="display:none">Leave feedback</button>
+  </div>
+
+  <!-- BertBert inner app -->
+  <div class="bb-app" id="bba">
+
+    <!-- Inner header -->
+    <div class="hdr">
+      <div class="hlogo" id="hlogo">BB</div>
+      <div>
+        <div class="htitle" id="htitle">BertBert</div>
+        <div class="hsub" id="hsub">your personal AI friend</div>
+      </div>
+      <div class="hacts">
+        <button class="ib" id="vbtn" onclick="toggleVP()" title="Voice" style="display:none">
+          <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+        </button>
+        <button class="ib" onclick="toggleDark()" title="Dark mode">
+          <svg id="dki" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button class="ib" id="exbtn" onclick="doExport()" title="Export" style="display:none">
+          <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zm-8 2V5h2v6h1.17L12 13.17 9.83 11H11zm-6 7h14v2H5z"/></svg>
+        </button>
+        <button class="ib" id="hbtn" onclick="goHome()" title="Conversations" style="display:none">
+          <svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+        </button>
+        <button class="tb" id="ncbtn" style="display:none" onclick="newChat()">+ new</button>
+      </div>
+    </div>
+
+    <!-- SETUP SCREEN -->
+    <div class="sc on" id="setupSc">
+      <div class="sbody">
+        <div class="intro">Let's set up your companion so it shows up the right way — for you.</div>
+
+        <div>
+          <div class="lbl">What should your companion call you?</div>
+          <input class="inp" id="uname" type="text" placeholder="Your name or nickname..." maxlength="30" oninput="chkR()">
+        </div>
+
+        <div>
+          <div class="lbl">Name your companion</div>
+          <div class="hint">Already set to BertBert — change it if you want something more personal.</div>
+          <div class="irow">
+            <input class="inp" id="bname" type="text" placeholder="BertBert" maxlength="20" oninput="onBN()">
+            <span class="nprev" id="nprev">BertBert</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="lbl">Pick your vibe</div>
+          <div class="chips" id="gv">
+            <div class="chip" onclick="pk('vibe',this,'warm')">Warm &amp; supportive</div>
+            <div class="chip" onclick="pk('vibe',this,'bold')">Straight talk, no fluff</div>
+            <div class="chip" onclick="pk('vibe',this,'witty')">Witty &amp; real</div>
+            <div class="chip" onclick="pk('vibe',this,'calm')">Just listen first</div>
+            <div class="chip" onclick="pk('vibe',this,'deep')">Thoughtful &amp; deep</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="lbl">What do you mostly want to talk about?</div>
+          <div class="chips" id="gf">
+            <div class="chip" onclick="pk('focus',this)">Relationships</div>
+            <div class="chip" onclick="pk('focus',this)">Big decisions</div>
+            <div class="chip" onclick="pk('focus',this)">Work &amp; career</div>
+            <div class="chip" onclick="pk('focus',this)">Mental load &amp; stress</div>
+            <div class="chip" onclick="pk('focus',this)">Just venting</div>
+            <div class="chip" onclick="pk('focus',this)">Whatever comes up</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="lbl">How should your companion advise you?</div>
+          <div class="chips" id="gs">
+            <div class="chip" onclick="pk('style',this)">Give me your honest take</div>
+            <div class="chip" onclick="pk('style',this)">Help me figure it out myself</div>
+            <div class="chip" onclick="pk('style',this)">Ask me questions first</div>
+            <div class="chip" onclick="pk('style',this)">Mix it up</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="lbl">How much do you want them to say?</div>
+          <div class="chips" id="gl">
+            <div class="chip" onclick="pk('length',this)">Short &amp; punchy</div>
+            <div class="chip" onclick="pk('length',this)">A few solid sentences</div>
+            <div class="chip" onclick="pk('length',this)">Go deep</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="lbl">How often should they check in on you?</div>
+          <div class="chips" id="gc">
+            <div class="chip" onclick="pk('checkin',this)">Every few messages</div>
+            <div class="chip" onclick="pk('checkin',this)">Once in a while</div>
+            <div class="chip" onclick="pk('checkin',this)">Only if I seem off</div>
+            <div class="chip" onclick="pk('checkin',this)">Never, just talk</div>
+          </div>
+        </div>
+
+        <div class="hsec">
+          <div class="htit">Pick up where you left off</div>
+          <div id="histList"></div>
+        </div>
+      </div>
+      <div class="sfoot">
+        <button class="startbtn" id="startBtn" disabled onclick="startChat()">Start talking →</button>
+      </div>
+    </div>
+
+    <!-- CHAT SCREEN -->
+    <div class="sc" id="chatSc">
+      <div class="csub" id="tagBar"></div>
+
+      <!-- INPUT AT TOP -->
+      <div class="ibar">
+        <textarea id="uinput" placeholder="Talk to BertBert..." rows="1"
+          onkeydown="hkey(event)" oninput="ares(this)"></textarea>
+        <button class="sendbtn" onclick="sendMsg()">
+          <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
+      </div>
+
+      <!-- VOICE PANEL -->
+      <div class="vpnl" id="vpnl">
+        <div class="vrow">
+          <span class="vlbl">Voice</span>
+          <select class="vsel" id="vsel" onchange="saveVP()"></select>
+          <button class="vtst" onclick="testV()">▶ preview</button>
+        </div>
+        <div class="vrow">
+          <span class="vlbl">Speed</span>
+          <input type="range" class="vsl" id="rsl" min="0.6" max="1.4" step="0.05" value="0.88" oninput="uRate(this)">
+          <span class="vv" id="rv">0.9×</span>
+        </div>
+        <div class="vrow">
+          <span class="vlbl">Pitch</span>
+          <input type="range" class="vsl" id="psl" min="0.7" max="1.3" step="0.05" value="1.0" oninput="uPitch(this)">
+          <span class="vv" id="pv">1.0</span>
+        </div>
+      </div>
+
+      <!-- MESSAGES -->
+      <div class="msgs" id="msgs"></div>
+    </div>
+
+  </div><!-- /bb-app -->
+</div><!-- /appScreen -->
+
+<!-- FEEDBACK OVERLAY -->
+<div class="fbo" id="fbo">
+  <div class="fbc" id="fbc">
+    <div class="fbtop">
+      <div class="fbtitle">Share your feedback</div>
+      <button class="fbclose" onclick="closeFB()">✕</button>
+    </div>
+    <div class="fbsub">Honest answers — good or bad — make BertBert better for everyone. Takes about 2 minutes.</div>
+
+    <div class="fbq">
+      <div class="fbql">Question 1 of 6</div>
+      <div class="fbqt">How would you rate your overall experience with BertBert?</div>
+      <div class="stars" id="sq1"></div>
+    </div>
+    <div class="fbq">
+      <div class="fbql">Question 2 of 6</div>
+      <div class="fbqt">Did BertBert feel like a real friend — or more like a chatbot?</div>
+      <div class="fbchips" id="q2c">
+        <div class="fchip" onclick="togS(this,'q2c')">Definitely felt real</div>
+        <div class="fchip" onclick="togS(this,'q2c')">Mostly real, some moments felt off</div>
+        <div class="fchip" onclick="togS(this,'q2c')">Somewhere in between</div>
+        <div class="fchip" onclick="togS(this,'q2c')">Felt more like a bot</div>
+      </div>
+    </div>
+    <div class="fbq">
+      <div class="fbql">Question 3 of 6</div>
+      <div class="fbqt">What did you find most valuable? (Select all that apply)</div>
+      <div class="fbchips" id="q3c">
+        <div class="fchip" onclick="this.classList.toggle('on')">The advice it gave</div>
+        <div class="fchip" onclick="this.classList.toggle('on')">Just being heard</div>
+        <div class="fchip" onclick="this.classList.toggle('on')">The customization</div>
+        <div class="fchip" onclick="this.classList.toggle('on')">The voice feature</div>
+        <div class="fchip" onclick="this.classList.toggle('on')">Check-ins</div>
+        <div class="fchip" onclick="this.classList.toggle('on')">Conversation memory</div>
+        <div class="fchip" onclick="this.classList.toggle('on')">Nothing stood out</div>
+      </div>
+    </div>
+    <div class="fbq">
+      <div class="fbql">Question 4 of 6</div>
+      <div class="fbqt">Was there anything that felt missing, awkward, or off?</div>
+      <textarea class="fbta" id="q4t" placeholder="Be honest — this is the most useful feedback we can get..."></textarea>
+    </div>
+    <div class="fbq">
+      <div class="fbql">Question 5 of 6</div>
+      <div class="fbqt">Would you use BertBert again on your own?</div>
+      <div class="yn">
+        <button class="ynb" onclick="togYN(this)">Yes, absolutely</button>
+        <button class="ynb" onclick="togYN(this)">Maybe, with improvements</button>
+        <button class="ynb" onclick="togYN(this)">Probably not</button>
+      </div>
+    </div>
+    <div class="fbq">
+      <div class="fbql">Question 6 of 6</div>
+      <div class="fbqt">Anything else you want the creator to know?</div>
+      <textarea class="fbta" id="q6t" placeholder="Ideas, reactions, things that surprised you..."></textarea>
+    </div>
+    <button class="fbsubmit" onclick="submitFB()">Submit feedback →</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── CONFIG — change the access code here anytime ──
+  const ACCESS_CODE = 'LETMEIN';
+
+  const TH = {
+    warm:  {p:'#B05E3A',l:'#FFF0E8',m:'rgba(176,94,58,0.13)', f:"'Lora',serif",        s:'warm & supportive',  dp:'#D4845A'},
+    bold:  {p:'#2a2a4a',l:'#E8E8F5',m:'rgba(42,42,74,0.13)',  f:"'Space Mono',monospace",s:'straight talk',     dp:'#8888bb'},
+    witty: {p:'#2D6A4F',l:'#E8F5EE',m:'rgba(45,106,79,0.13)', f:"'DM Sans',sans-serif", s:'witty & real',       dp:'#52A880'},
+    calm:  {p:'#3A6EA5',l:'#EBF0FA',m:'rgba(58,110,165,0.13)',f:"'Lora',serif",          s:'just listening',    dp:'#6B9DD4'},
+    deep:  {p:'#5C3D6B',l:'#F2EBF8',m:'rgba(92,61,107,0.13)', f:"'Lora',serif",         s:'thoughtful & deep', dp:'#9B6BBB'},
+  };
+
+  const SK = 'bb_beta_v3';
+  let sel = {vibe:null,vk:null,focus:null,style:null,length:null,checkin:null};
+  let hist=[], topMem=[], msgCt=0, nxtChk=0, dark=false, log=[], sid=null, bn='BertBert';
+  let vOn=false, voices=[], sv=null, rate=0.88, pitch=1.0, rat=0;
+
+  // ── GATE ──
+  function tryCode() {
+    const v = document.getElementById('codeIn').value.trim().toUpperCase().replace(/\s/g,'');
+    if (v === ACCESS_CODE) {
+      document.getElementById('gateScreen').classList.add('gone');
+      document.getElementById('appScreen').classList.add('active');
+      renderHL();
+    } else {
+      const e = document.getElementById('gErr');
+      e.textContent = "That code doesn't match. Try again.";
+      setTimeout(() => e.textContent = '', 2500);
+    }
+  }
+
+  // ── UTILITIES ──
+  function ini(n) {
+    const w = (n||'BB').trim().split(/\s+/);
+    return w.length >= 2 ? (w[0][0]+w[1][0]).toUpperCase() : (n||'BB').slice(0,2).toUpperCase();
+  }
+  function gbn() { return bn || 'BertBert'; }
+
+  function onBN() {
+    const v = document.getElementById('bname').value.trim();
+    bn = v || 'BertBert';
+    document.getElementById('nprev').textContent = bn;
+  }
+
+  function applyBotUI(n) {
+    bn = n || 'BertBert';
+    document.getElementById('hlogo').textContent = ini(bn);
+    document.getElementById('htitle').textContent = bn;
+    document.getElementById('uinput').placeholder = `Talk to ${bn}...`;
+    document.querySelectorAll('.av').forEach(a => a.textContent = ini(bn));
+  }
+
+  function applyTheme(k) {
+    const t = TH[k] || TH.warm;
+    const p = dark ? (t.dp || t.p) : t.p;
+    const a = document.getElementById('bba');
+    a.style.setProperty('--p', p);
+    a.style.setProperty('--l', t.l);
+    a.style.setProperty('--m', t.m);
+    a.style.setProperty('--f', t.f);
+    document.getElementById('hsub').textContent = t.s;
+  }
+
+  function toggleDark() {
+    dark = !dark;
+    document.getElementById('bba').classList.toggle('dark', dark);
+    document.getElementById('dki').innerHTML = dark
+      ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3" stroke="currentColor" stroke-width="2"/><line x1="12" y1="21" x2="12" y2="23" stroke="currentColor" stroke-width="2"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" stroke="currentColor" stroke-width="2"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" stroke="currentColor" stroke-width="2"/><line x1="1" y1="12" x2="3" y2="12" stroke="currentColor" stroke-width="2"/><line x1="21" y1="12" x2="23" y2="12" stroke="currentColor" stroke-width="2"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" stroke="currentColor" stroke-width="2"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" stroke="currentColor" stroke-width="2"/>'
+      : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+    if (sel.vk) applyTheme(sel.vk);
+  }
+
+  function pk(g, el, tk) {
+    const ids = {vibe:'gv',focus:'gf',style:'gs',length:'gl',checkin:'gc'};
+    document.querySelectorAll('#'+ids[g]+' .chip').forEach(c => c.classList.remove('sel'));
+    el.classList.add('sel');
+    sel[g] = el.textContent.trim();
+    if (g === 'vibe') { sel.vk = tk; applyTheme(tk); }
+    chkR();
+  }
+
+  function chkR() {
+    const n = document.getElementById('uname').value.trim();
+    document.getElementById('startBtn').disabled = !(n && sel.vibe && sel.focus && sel.style && sel.length && sel.checkin);
+  }
+
+  function buildSys() {
+    const un = document.getElementById('uname').value.trim(), b = gbn();
+    const vm = {'Warm & supportive':'Be warm, caring, patient. Make them feel heard first.','Straight talk, no fluff':'Be direct. Skip cushioning.','Witty & real':'Honest with a dry edge.','Just listen first':'Reflect before advising.','Thoughtful & deep':'Go beneath the surface.'};
+    const sm = {'Give me your honest take':'Share your actual opinion.','Help me figure it out myself':'Guide with questions.','Ask me questions first':'Ask one question before advising.','Mix it up':'Read the room.'};
+    const lm = {'Short & punchy':'1-2 sentences.','A few solid sentences':'2-4 sentences.','Go deep':'Up to a short paragraph.'};
+    const cm = {'Every few messages':'Every 3-4 exchanges check in.','Once in a while':'Every 6-8 exchanges.','Only if I seem off':'Only if distressed.','Never, just talk':'No check-ins.'};
+    return `Your name is ${b}. You are a trusted AI friend talking to ${un}.\nPersonality: ${vm[sel.vibe]||sel.vibe}\nFocus: ${sel.focus}\nAdvice: ${sm[sel.style]||sel.style}\nLength: ${lm[sel.length]||sel.length}\nCheck-ins: ${cm[sel.checkin]||sel.checkin}\nAlways call yourself ${b}. Call user ${un} occasionally but not constantly. No therapy-speak, no hollow affirmations, never say "boundaries," never start a reply with "I," no bullet points. Speak like a real friend. If someone seems in serious danger, gently suggest professional help.`;
+  }
+
+  // ── VOICE ──
+  function ldV() { voices = window.speechSynthesis.getVoices(); popV(); }
+  window.speechSynthesis.onvoiceschanged = ldV; ldV();
+
+  function scV(v) {
+    const n = v.name.toLowerCase(); let s = 0;
+    if (v.lang && v.lang.startsWith('en')) s += 10;
+    if (/samantha|karen|moira|victoria|allison|ava|emma|aria|jenny|hazel|amber|daniel|oliver|james/.test(n)) s += 7;
+    if (/compact|zarvox|bahh/.test(n)) s -= 10;
+    if (!n.includes('compact')) s += 3;
+    return s;
+  }
+  function popV() {
+    const el = document.getElementById('vsel'); if (!el) return;
+    const en = voices.filter(v => !v.lang || v.lang.startsWith('en')).sort((a,b) => scV(b)-scV(a));
+    el.innerHTML = '';
+    en.forEach((v,i) => {
+      const o = document.createElement('option'); o.value = v.name; o.textContent = v.name;
+      el.appendChild(o); if (i===0) sv = v;
+    });
+  }
+  function saveVP() { sv = voices.find(v => v.name === document.getElementById('vsel').value) || sv; }
+  function uRate(el) { rate = parseFloat(el.value); document.getElementById('rv').textContent = rate.toFixed(1)+'×'; }
+  function uPitch(el) { pitch = parseFloat(el.value); document.getElementById('pv').textContent = pitch.toFixed(1); }
+
+  function speak(text, av) {
+    if (!vOn || !window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    if (sv) u.voice = sv; u.rate = rate; u.pitch = pitch; u.volume = 1;
+    if (av) { av.classList.add('spk'); u.onend = () => av.classList.remove('spk'); u.onerror = () => av.classList.remove('spk'); }
+    window.speechSynthesis.speak(u);
+  }
+  function testV() { speak(`Hey, this is what ${gbn()} sounds like. Warm enough for you?`, null); }
+  function toggleVP() {
+    const p = document.getElementById('vpnl'), b = document.getElementById('vbtn');
+    vOn = !p.classList.contains('open');
+    p.classList.toggle('open', vOn); b.classList.toggle('on', vOn);
+    if (vOn && voices.length === 0) ldV();
+    showT(vOn ? 'Voice on.' : 'Voice off.');
+    if (!vOn) window.speechSynthesis.cancel();
+  }
+
+  // ── STORAGE ──
+  function ldS() { try { return JSON.parse(localStorage.getItem(SK)||'[]'); } catch { return []; } }
+  function svS(s) { try { localStorage.setItem(SK, JSON.stringify(s)); } catch {} }
+
+  function saveCur() {
+    if (!sid || !log.length) return;
+    const ss = ldS(), i = ss.findIndex(s => s.id === sid);
+    const un = document.getElementById('uname').value.trim();
+    const s = {id:sid, un, bn, sel:{...sel}, hist:[...hist], topMem:[...topMem], log:[...log], msgCt, upd:Date.now(), prev:log.filter(m=>m.r==='u').slice(-1)[0]?.t || 'New conversation'};
+    if (i >= 0) ss[i] = s; else ss.unshift(s);
+    svS(ss.slice(0,8));
+  }
+
+  function delS(id, e) {
+    e.stopPropagation();
+    svS(ldS().filter(s => s.id !== id));
+    renderHL(); showT('Deleted.');
+  }
+
+  function renderHL() {
+    const list = document.getElementById('histList'), ss = ldS();
+    if (!ss.length) { list.innerHTML = '<div class="nohist">No saved conversations yet — start one above.</div>'; return; }
+    list.innerHTML = '';
+    ss.forEach(s => {
+      const t = TH[s.sel?.vk] || TH.warm;
+      const d = new Date(s.upd).toLocaleDateString([], {month:'short', day:'numeric'});
+      const c = document.createElement('div'); c.className = 'hcard';
+      c.innerHTML = `<div class="hdot" style="background:${t.p}"></div><div class="hi"><div class="hn">${s.bn||'BertBert'} · ${s.un}</div><div class="hm">${d} · "${s.prev.slice(0,50)}${s.prev.length>50?'…':''}"</div></div><button class="hdel">✕</button>`;
+      c.querySelector('.hdel').onclick = (e) => delS(s.id, e);
+      c.onclick = () => resumeS(s);
+      list.appendChild(c);
+    });
+  }
+
+  function resumeS(s) {
+    sid = s.id; sel = {...s.sel}; hist = [...s.hist];
+    topMem = [...s.topMem||[]]; log = [...s.log||[]]; msgCt = s.msgCt||0;
+    nxtChk = msgCt + chkI(); bn = s.bn || 'BertBert';
+    document.getElementById('uname').value = s.un || '';
+    document.getElementById('bname').value = s.bn || '';
+    document.getElementById('nprev').textContent = s.bn || 'BertBert';
+    applyBotUI(s.bn || 'BertBert'); applyTheme(sel.vk || 'warm');
+    document.getElementById('setupSc').classList.remove('on');
+    document.getElementById('chatSc').classList.add('on');
+    showCtrl();
+    const bar = document.getElementById('tagBar'); bar.innerHTML = '';
+    [sel.vibe, sel.focus, sel.style, sel.length].forEach(t => {
+      if (!t) return;
+      const p = document.createElement('span'); p.className = 'pill'; p.textContent = t; bar.appendChild(p);
+    });
+    const bd = document.createElement('span'); bd.className = 'sbadge';
+    bd.textContent = 'resumed · ' + new Date(s.upd).toLocaleDateString([], {month:'short', day:'numeric'});
+    bar.appendChild(bd);
+    const ms = document.getElementById('msgs'); ms.innerHTML = '';
+    let ld = '';
+    log.forEach(m => {
+      const d = new Date(m.ts||Date.now()).toLocaleDateString([], {weekday:'short', month:'short', day:'numeric'});
+      if (d !== ld) { const dv = document.createElement('div'); dv.className = 'datediv'; dv.textContent = d; ms.appendChild(dv); ld = d; }
+      rBub(m.t, m.r, false);
+    });
+    ms.scrollTop = ms.scrollHeight;
+    const grts = [`Hey ${s.un}, welcome back. Where were we?`, `Good to see you again, ${s.un}.`, `${s.un} — you're back. What's on your mind?`, `Welcome back, ${s.un}. I've got you.`];
+    botMsg(grts[Math.floor(Math.random()*grts.length)], true);
+  }
+
+  // ── CHECK-INS ──
+  function chkI() { if (sel.checkin==='Every few messages') return 4; if (sel.checkin==='Once in a while') return 7; return 9999; }
+  function shouldC() { if (sel.checkin==='Never, just talk' || sel.checkin==='Only if I seem off') return false; return msgCt >= nxtChk; }
+
+  function showChk() {
+    const ms = document.getElementById('msgs');
+    const un = document.getElementById('uname').value.trim();
+    const qs = [`How are you actually doing right now, ${un}?`, `Before we go on — how are you holding up?`, `Checking in: where's your head at today?`, `Real talk — how are you feeling underneath all this?`];
+    const card = document.createElement('div'); card.className = 'ccard';
+    card.innerHTML = `<div class="clbl">check-in</div><div class="cq">${qs[Math.floor(Math.random()*qs.length)]}</div><div class="mrow"></div>`;
+    ['Pretty good','Hanging in there','A bit rough','Really struggling','Not sure'].forEach(m => {
+      const b = document.createElement('button'); b.className = 'mbtn'; b.textContent = m;
+      b.onclick = () => { card.remove(); sendText(m); };
+      card.querySelector('.mrow').appendChild(b);
+    });
+    ms.appendChild(card); ms.scrollTop = ms.scrollHeight;
+    nxtChk = msgCt + chkI();
+  }
+
+  // ── MESSAGES ──
+  function rBub(text, role, scroll=true) {
+    const ms = document.getElementById('msgs');
+    const w = document.createElement('div'); w.className = 'msg ' + role;
+    let av = null;
+    if (role === 'bot') { av = document.createElement('div'); av.className = 'av'; av.textContent = ini(gbn()); w.appendChild(av); }
+    const b = document.createElement('div'); b.className = 'bub'; b.textContent = text;
+    w.appendChild(b); ms.appendChild(w);
+    if (scroll) ms.scrollTop = ms.scrollHeight;
+    return av;
+  }
+
+  function addMsg(text, role) {
+    rBub(text, role);
+    log.push({r:role, t:text, ts:Date.now(), time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
+    saveCur();
+  }
+
+  function botMsg(text, skip=false) {
+    const av = rBub(text, 'bot');
+    log.push({r:'bot', t:text, ts:Date.now(), time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
+    hist.push({role:'assistant', content:text});
+    saveCur();
+    if (!skip) speak(text, av);
+  }
+
+  function showTyping() {
+    const ms = document.getElementById('msgs');
+    const w = document.createElement('div'); w.className = 'msg bot'; w.id = 'typ';
+    const av = document.createElement('div'); av.className = 'av'; av.textContent = ini(gbn());
+    const b = document.createElement('div'); b.className = 'bub typing';
+    b.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+    w.appendChild(av); w.appendChild(b); ms.appendChild(w); ms.scrollTop = ms.scrollHeight;
+  }
+  function rmTyping() { const t = document.getElementById('typ'); if (t) t.remove(); }
+
+  function ares(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 100) + 'px'; }
+  function hkey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); } }
+  function showT(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2400); }
+
+  // ── EXPORT ──
+  function doExport() {
+    if (!log.length) { showT('Nothing to export yet.'); return; }
+    const un = document.getElementById('uname').value.trim() || 'User', b = gbn();
+    const d = new Date().toLocaleDateString([], {year:'numeric', month:'long', day:'numeric'});
+    let txt = `${b} Conversation\n${d}\nVibe: ${sel.vibe} | Focus: ${sel.focus}\n${'─'.repeat(38)}\n\n`;
+    log.forEach(m => { txt += `[${m.time}] ${m.r==='u' ? un : b}:\n${m.t}\n\n`; });
+    if (topMem.length) txt += `${'─'.repeat(38)}\nTopics discussed: ${topMem.join(', ')}\n`;
+    const blob = new Blob([txt], {type:'text/plain'}), url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = `${b.toLowerCase().replace(/\s/g,'-')}-chat-${Date.now()}.txt`;
+    a.click(); URL.revokeObjectURL(url); showT('Conversation exported.');
+  }
+
+  // ── TOPIC MEMORY ──
+  async function extTop(text) {
+    try {
+      const r = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514', max_tokens: 80,
+          system: 'Extract 0-2 short topic phrases (max 6 words each) worth remembering for context. Output ONLY a JSON array. If nothing notable return []. Example: ["stressed about job interview","conflict with sister"]',
+          messages: [{role:'user', content:text}]
+        })
+      });
+      const d = await r.json(), raw = d.content?.find(b => b.type==='text')?.text || '[]';
+      const p = JSON.parse(raw.replace(/```json|```/g,'').trim());
+      if (Array.isArray(p)) { p.forEach(t => { if (!topMem.includes(t)) topMem.push(t); }); if (topMem.length > 12) topMem = topMem.slice(-12); }
+    } catch {}
+  }
+
+  // ── API CALL ──
+  async function callAPI() {
+    const mem = topMem.length ? `\n\n[Memory from earlier in this conversation: ${topMem.slice(-6).join('; ')}]` : '';
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: buildSys() + mem,
+        messages: hist
+      })
+    });
+    if (!r.ok) throw new Error('API ' + r.status);
+    const d = await r.json();
+    const txt = d.content?.find(b => b.type === 'text')?.text;
+    if (!txt) throw new Error('No response text');
+    return txt;
+  }
+
+  async function sendText(text) {
+    addMsg(text, 'u');
+    hist.push({role:'user', content:text});
+    msgCt++;
+    showTyping();
+    extTop(text);
+    try {
+      const rep = await callAPI();
+      rmTyping();
+      botMsg(rep);
+      if (shouldC()) showChk();
+    } catch(err) {
+      rmTyping();
+      rBub('Hmm, something went wrong on my end. Try sending that again.', 'bot');
+      console.error('BertBert API error:', err);
+    }
+  }
+
+  async function sendMsg() {
+    const inp = document.getElementById('uinput'), text = inp.value.trim();
+    if (!text) return;
+    inp.value = ''; inp.style.height = 'auto';
+    await sendText(text);
+  }
+
+  // ── CONTROLS ──
+  function showCtrl() {
+    ['vbtn','exbtn','hbtn'].forEach(id => document.getElementById(id).style.display = 'flex');
+    document.getElementById('ncbtn').style.display = 'block';
+    document.getElementById('fbTrigger').style.display = 'block';
+  }
+
+  function startChat() {
+    sid = 's' + Date.now();
+    const b = document.getElementById('bname').value.trim() || 'BertBert';
+    applyBotUI(b); hist=[]; topMem=[]; msgCt=0; log=[]; nxtChk=chkI();
+    document.getElementById('msgs').innerHTML = '';
+    document.getElementById('tagBar').innerHTML = '';
+    document.getElementById('setupSc').classList.remove('on');
+    document.getElementById('chatSc').classList.add('on');
+    showCtrl();
+    const bar = document.getElementById('tagBar');
+    [sel.vibe, sel.focus, sel.style, sel.length].forEach(t => {
+      const p = document.createElement('span'); p.className = 'pill'; p.textContent = t; bar.appendChild(p);
+    });
+    const un = document.getElementById('uname').value.trim();
+    const gm = {
+      'Warm & supportive': `Hey ${un}, really glad you're here. I'm ${b}. What's on your mind?`,
+      'Straight talk, no fluff': `${un}. ${b} here. What's going on? Lay it on me.`,
+      'Witty & real': `${un}. Good — you showed up. I'm ${b}. What are we dealing with?`,
+      'Just listen first': `Hey ${un}. I'm ${b}. Take your time — I'm here.`,
+      'Thoughtful & deep': `Hey ${un}. I'm ${b}. What's been sitting with you lately?`
+    };
+    botMsg(gm[sel.vibe] || `Hey ${un}. I'm ${b}. What's on your mind?`);
+  }
+
+  function goHome() {
+    window.speechSynthesis.cancel();
+    document.getElementById('chatSc').classList.remove('on');
+    document.getElementById('setupSc').classList.add('on');
+    ['vbtn','exbtn','hbtn'].forEach(id => document.getElementById(id).style.display = 'none');
+    document.getElementById('ncbtn').style.display = 'none';
+    document.getElementById('fbTrigger').style.display = 'none';
+    document.getElementById('vpnl').classList.remove('open');
+    document.getElementById('vbtn').classList.remove('on');
+    vOn = false;
+    renderHL();
+  }
+
+  function newChat() {
+    sel = {vibe:null,vk:null,focus:null,style:null,length:null,checkin:null};
+    document.getElementById('uname').value = '';
+    document.getElementById('bname').value = '';
+    document.getElementById('nprev').textContent = 'BertBert';
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('sel'));
+    document.getElementById('startBtn').disabled = true;
+    bn = 'BertBert';
+    goHome(); applyTheme('warm');
+    document.getElementById('htitle').textContent = 'BertBert';
+    document.getElementById('hlogo').textContent = 'BB';
+    document.getElementById('hsub').textContent = 'your personal AI friend';
+  }
+
+  // ── FEEDBACK ──
+  function bldStars() {
+    const c = document.getElementById('sq1'); c.innerHTML = '';
+    ['😕','😐','🙂','😊','🤩'].forEach((e,i) => {
+      const s = document.createElement('div'); s.className = 'star'; s.textContent = e;
+      s.onclick = () => { rat = i+1; document.querySelectorAll('.star').forEach((st,j) => st.classList.toggle('on', j <= i)); };
+      c.appendChild(s);
+    });
+  }
+  function togS(el, g) { document.querySelectorAll('#'+g+' .fchip').forEach(c => c.classList.remove('on')); el.classList.add('on'); }
+  function togYN(el) { document.querySelectorAll('.ynb').forEach(b => b.classList.remove('on')); el.classList.add('on'); }
+  function openFB() { document.getElementById('fbo').classList.add('open'); bldStars(); }
+  function closeFB() { document.getElementById('fbo').classList.remove('open'); }
+
+  function submitFB() {
+    const q2 = document.querySelector('#q2c .fchip.on')?.textContent || '—';
+    const q3 = [...document.querySelectorAll('#q3c .fchip.on')].map(c => c.textContent).join(', ') || '—';
+    const q4 = document.getElementById('q4t').value.trim() || '—';
+    const q5 = document.querySelector('.ynb.on')?.textContent || '—';
+    const q6 = document.getElementById('q6t').value.trim() || '—';
+    const un = document.getElementById('uname').value.trim() || 'Tester';
+    const b = gbn();
+    const txt = `BERTBERT BETA FEEDBACK\n${new Date().toLocaleString()}\nTester: ${un} | Companion: ${b} | Vibe: ${sel.vibe||'—'}\n${'─'.repeat(40)}\n\n1. Overall rating: ${rat}/5\n2. Felt like real friend: ${q2}\n3. Most valuable: ${q3}\n4. What was off or missing: ${q4}\n5. Would use again: ${q5}\n6. Other thoughts: ${q6}`;
+    const blob = new Blob([txt], {type:'text/plain'}), url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = `bertbert-feedback-${un.toLowerCase().replace(/\s/g,'-')}-${Date.now()}.txt`;
+    a.click(); URL.revokeObjectURL(url);
+    document.getElementById('fbc').innerHTML = `<div class="tks"><div class="tks-i">🙏</div><div class="tks-t">Thank you, ${un}.</div><div class="tks-s">Your feedback file has been saved to your downloads. Please send it to the person who gave you access — it genuinely helps shape what BertBert becomes.</div></div>`;
+    setTimeout(closeFB, 4000);
+    showT('Feedback saved — please share the file!');
+  }
+
+  // ── INIT ──
+  renderHL();
+</script>
+</body>
+</html>
